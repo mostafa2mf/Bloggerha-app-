@@ -11,12 +11,16 @@ import {
   KeyboardAvoidingView,
   Platform,
   Image,
+  Alert,
+  ActivityIndicator,
 } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { saveBusinessRegistration } from './supabase';
 
 export default function BusinessRegisterScreen() {
+  const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
     firstName: '',
     lastName: '',
@@ -30,9 +34,29 @@ export default function BusinessRegisterScreen() {
     confirmPassword: '',
   });
 
-  const handleSubmit = () => {
-    // Navigate to business dashboard (mock - no real auth)
-    router.replace('/business-dashboard');
+  const handleSubmit = async () => {
+    // Validation
+    if (!form.firstName || !form.lastName || !form.username || !form.nationalId || !form.phone || !form.businessName || !form.password) {
+      Alert.alert('خطا', 'لطفاً همه فیلدهای ضروری را پر کنید');
+      return;
+    }
+    if (form.password !== form.confirmPassword) {
+      Alert.alert('خطا', 'رمز عبور و تکرار آن مطابقت ندارند');
+      return;
+    }
+
+    setLoading(true);
+    const { error } = await saveBusinessRegistration(form);
+    setLoading(false);
+
+    if (error) {
+      Alert.alert('خطا', 'مشکلی در ثبت‌نام پیش آمد. لطفاً دوباره تلاش کنید.');
+      console.error(error);
+    } else {
+      Alert.alert('موفق', 'ثبت‌نام شما با موفقیت انجام شد. منتظر تایید ادمین باشید.', [
+        { text: 'باشه', onPress: () => router.replace('/business-dashboard') }
+      ]);
+    }
   };
 
   return (
@@ -70,7 +94,7 @@ export default function BusinessRegisterScreen() {
           <View style={styles.form}>
             <View style={styles.row}>
               <View style={styles.halfInput}>
-                <Text style={styles.label}>نام</Text>
+                <Text style={styles.label}>نام *</Text>
                 <TextInput
                   style={styles.input}
                   placeholder="نام"
@@ -80,7 +104,7 @@ export default function BusinessRegisterScreen() {
                 />
               </View>
               <View style={styles.halfInput}>
-                <Text style={styles.label}>نام خانوادگی</Text>
+                <Text style={styles.label}>نام خانوادگی *</Text>
                 <TextInput
                   style={styles.input}
                   placeholder="نام خانوادگی"
@@ -91,7 +115,7 @@ export default function BusinessRegisterScreen() {
               </View>
             </View>
 
-            <Text style={styles.label}>نام کاربری</Text>
+            <Text style={styles.label}>نام کاربری *</Text>
             <TextInput
               style={styles.input}
               placeholder="نام کاربری"
@@ -101,7 +125,7 @@ export default function BusinessRegisterScreen() {
               autoCapitalize="none"
             />
 
-            <Text style={styles.label}>کد ملی</Text>
+            <Text style={styles.label}>کد ملی *</Text>
             <TextInput
               style={styles.input}
               placeholder="۱۲۳۴۵۶۷۸۹۰"
@@ -112,7 +136,7 @@ export default function BusinessRegisterScreen() {
               maxLength={10}
             />
 
-            <Text style={styles.label}>شماره تلفن</Text>
+            <Text style={styles.label}>شماره تلفن *</Text>
             <TextInput
               style={styles.input}
               placeholder="۰۹۱۲۳۴۵۶۷۸۹"
@@ -122,7 +146,7 @@ export default function BusinessRegisterScreen() {
               keyboardType="phone-pad"
             />
 
-            <Text style={styles.label}>نام کسب‌وکار</Text>
+            <Text style={styles.label}>نام کسب‌وکار *</Text>
             <TextInput
               style={styles.input}
               placeholder="نام کسب‌وکار"
@@ -152,7 +176,7 @@ export default function BusinessRegisterScreen() {
               autoCapitalize="none"
             />
 
-            <Text style={styles.label}>رمز عبور</Text>
+            <Text style={styles.label}>رمز عبور *</Text>
             <TextInput
               style={styles.input}
               placeholder="رمز عبور"
@@ -162,7 +186,7 @@ export default function BusinessRegisterScreen() {
               secureTextEntry
             />
 
-            <Text style={styles.label}>تکرار رمز عبور</Text>
+            <Text style={styles.label}>تکرار رمز عبور *</Text>
             <TextInput
               style={styles.input}
               placeholder="تکرار رمز عبور"
@@ -172,8 +196,16 @@ export default function BusinessRegisterScreen() {
               secureTextEntry
             />
 
-            <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
-              <Text style={styles.submitButtonText}>ثبت‌نام</Text>
+            <TouchableOpacity 
+              style={[styles.submitButton, loading && styles.submitButtonDisabled]} 
+              onPress={handleSubmit}
+              disabled={loading}
+            >
+              {loading ? (
+                <ActivityIndicator color="#000" />
+              ) : (
+                <Text style={styles.submitButtonText}>ثبت‌نام</Text>
+              )}
             </TouchableOpacity>
           </View>
         </ScrollView>
@@ -259,6 +291,9 @@ const styles = StyleSheet.create({
     padding: 16,
     alignItems: 'center',
     marginTop: 24,
+  },
+  submitButtonDisabled: {
+    opacity: 0.7,
   },
   submitButtonText: {
     fontSize: 18,
