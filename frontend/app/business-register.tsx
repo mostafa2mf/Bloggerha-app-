@@ -1,5 +1,4 @@
-// Business Registration Form
-
+// Premium Business Registration
 import React, { useState } from 'react';
 import {
   View,
@@ -17,10 +16,16 @@ import {
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { saveBusinessRegistration } from './supabase';
+import { LinearGradient } from 'expo-linear-gradient';
+import { saveBusinessRegistration } from '../lib/supabase';
+
+const GOLD = '#D4AF37';
+const DARK_BG = '#0B0B0B';
 
 export default function BusinessRegisterScreen() {
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [form, setForm] = useState({
     firstName: '',
     lastName: '',
@@ -35,7 +40,6 @@ export default function BusinessRegisterScreen() {
   });
 
   const handleSubmit = async () => {
-    // Validation
     if (!form.firstName || !form.lastName || !form.username || !form.nationalId || !form.phone || !form.businessName || !form.password) {
       Alert.alert('خطا', 'لطفاً همه فیلدهای ضروری را پر کنید');
       return;
@@ -44,168 +48,156 @@ export default function BusinessRegisterScreen() {
       Alert.alert('خطا', 'رمز عبور و تکرار آن مطابقت ندارند');
       return;
     }
-
     setLoading(true);
     const { error } = await saveBusinessRegistration(form);
     setLoading(false);
-
     if (error) {
       Alert.alert('خطا', 'مشکلی در ثبت‌نام پیش آمد. لطفاً دوباره تلاش کنید.');
-      console.error(error);
     } else {
-      Alert.alert('موفق', 'ثبت‌نام شما با موفقیت انجام شد. منتظر تایید ادمین باشید.', [
-        { text: 'باشه', onPress: () => router.replace('/business-dashboard') }
+      Alert.alert('موفق', 'ثبت‌نام شما با موفقیت انجام شد.', [
+        { text: 'باشه', onPress: () => router.replace('/(dashboard)') }
       ]);
     }
   };
 
+  const renderInput = (
+    label: string,
+    value: string,
+    key: string,
+    placeholder: string,
+    icon: string,
+    options?: {
+      isPassword?: boolean;
+      showPass?: boolean;
+      togglePass?: () => void;
+      keyboardType?: any;
+      maxLength?: number;
+      multiline?: boolean;
+      required?: boolean;
+    }
+  ) => (
+    <View style={styles.fieldContainer}>
+      <Text style={styles.label}>
+        {label}{options?.required !== false ? ' *' : ''}
+      </Text>
+      <View style={styles.inputContainer}>
+        <Ionicons name={icon as any} size={18} color="#555" style={styles.inputIcon} />
+        <TextInput
+          style={[styles.input, options?.multiline && { height: 80, textAlignVertical: 'top' }]}
+          placeholder={placeholder}
+          placeholderTextColor="#444"
+          value={value}
+          onChangeText={(text) => setForm({ ...form, [key]: text })}
+          secureTextEntry={options?.isPassword && !options?.showPass}
+          keyboardType={options?.keyboardType || 'default'}
+          maxLength={options?.maxLength}
+          multiline={options?.multiline}
+          autoCapitalize="none"
+        />
+        {options?.isPassword && (
+          <TouchableOpacity
+            onPress={options.togglePass}
+            style={styles.eyeButton}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Ionicons
+              name={options.showPass ? 'eye' : 'eye-off'}
+              size={22}
+              color="#888"
+            />
+          </TouchableOpacity>
+        )}
+      </View>
+    </View>
+  );
+
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <KeyboardAvoidingView
-        style={styles.keyboardView}
+        style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
         >
-          {/* Header */}
-          <View style={styles.header}>
-            <TouchableOpacity
-              style={styles.backButton}
-              onPress={() => router.back()}
-            >
-              <Ionicons name="arrow-forward" size={24} color="#FFF" />
-            </TouchableOpacity>
-            <Text style={styles.headerTitle}>ثبت‌نام بیزینس</Text>
-            <View style={{ width: 44 }} />
-          </View>
+          {/* Back Button */}
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => router.back()}
+          >
+            <Ionicons name="arrow-forward" size={22} color="#FFF" />
+          </TouchableOpacity>
 
           {/* Logo */}
-          <View style={styles.logoContainer}>
-            <Image
-              source={require('../assets/logo.png')}
-              style={styles.logo}
-              resizeMode="contain"
-            />
+          <View style={styles.logoSection}>
+            <View style={styles.logoPill}>
+              <Image
+                source={require('../assets/logo.png')}
+                style={styles.logo}
+                resizeMode="contain"
+              />
+            </View>
+            <Text style={styles.pageTitle}>ثبت‌نام بیزینس</Text>
+            <Text style={styles.pageSubtitle}>اطلاعات کسب‌وکار خود را وارد کنید</Text>
           </View>
 
-          {/* Form */}
-          <View style={styles.form}>
+          {/* Form Card */}
+          <View style={styles.formCard}>
             <View style={styles.row}>
-              <View style={styles.halfInput}>
-                <Text style={styles.label}>نام *</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="نام"
-                  placeholderTextColor="#666"
-                  value={form.firstName}
-                  onChangeText={(text) => setForm({ ...form, firstName: text })}
-                />
+              <View style={{ flex: 1 }}>
+                {renderInput('نام', form.firstName, 'firstName', 'نام', 'person-outline')}
               </View>
-              <View style={styles.halfInput}>
-                <Text style={styles.label}>نام خانوادگی *</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="نام خانوادگی"
-                  placeholderTextColor="#666"
-                  value={form.lastName}
-                  onChangeText={(text) => setForm({ ...form, lastName: text })}
-                />
+              <View style={{ flex: 1 }}>
+                {renderInput('نام خانوادگی', form.lastName, 'lastName', 'نام خانوادگی', 'person-outline')}
               </View>
             </View>
 
-            <Text style={styles.label}>نام کاربری *</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="نام کاربری"
-              placeholderTextColor="#666"
-              value={form.username}
-              onChangeText={(text) => setForm({ ...form, username: text })}
-              autoCapitalize="none"
-            />
+            {renderInput('نام کاربری', form.username, 'username', 'نام کاربری', 'at-outline')}
+            {renderInput('کد ملی', form.nationalId, 'nationalId', '۱۲۳۴۵۶۷۸۹۰', 'card-outline', { keyboardType: 'numeric', maxLength: 10 })}
+            {renderInput('شماره تلفن', form.phone, 'phone', '۰۹۱۲۳۴۵۶۷۸۹', 'call-outline', { keyboardType: 'phone-pad' })}
+            {renderInput('نام کسب‌وکار', form.businessName, 'businessName', 'نام کسب‌وکار', 'storefront-outline')}
+            {renderInput('آدرس کسب‌وکار', form.businessAddress, 'businessAddress', 'آدرس', 'location-outline', { required: false, multiline: true })}
+            {renderInput('لینک اینستاگرام', form.instagramLink, 'instagramLink', 'instagram.com/business', 'logo-instagram', { required: false })}
+            {renderInput('رمز عبور', form.password, 'password', 'رمز عبور', 'lock-closed-outline', {
+              isPassword: true,
+              showPass: showPassword,
+              togglePass: () => setShowPassword(!showPassword),
+            })}
+            {renderInput('تکرار رمز عبور', form.confirmPassword, 'confirmPassword', 'تکرار رمز عبور', 'lock-closed-outline', {
+              isPassword: true,
+              showPass: showConfirmPassword,
+              togglePass: () => setShowConfirmPassword(!showConfirmPassword),
+            })}
 
-            <Text style={styles.label}>کد ملی *</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="۱۲۳۴۵۶۷۸۹۰"
-              placeholderTextColor="#666"
-              value={form.nationalId}
-              onChangeText={(text) => setForm({ ...form, nationalId: text })}
-              keyboardType="numeric"
-              maxLength={10}
-            />
-
-            <Text style={styles.label}>شماره تلفن *</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="۰۹۱۲۳۴۵۶۷۸۹"
-              placeholderTextColor="#666"
-              value={form.phone}
-              onChangeText={(text) => setForm({ ...form, phone: text })}
-              keyboardType="phone-pad"
-            />
-
-            <Text style={styles.label}>نام کسب‌وکار *</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="نام کسب‌وکار"
-              placeholderTextColor="#666"
-              value={form.businessName}
-              onChangeText={(text) => setForm({ ...form, businessName: text })}
-            />
-
-            <Text style={styles.label}>آدرس کسب‌وکار</Text>
-            <TextInput
-              style={[styles.input, styles.textArea]}
-              placeholder="آدرس"
-              placeholderTextColor="#666"
-              value={form.businessAddress}
-              onChangeText={(text) => setForm({ ...form, businessAddress: text })}
-              multiline
-              numberOfLines={3}
-            />
-
-            <Text style={styles.label}>لینک اینستاگرام</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="instagram.com/business"
-              placeholderTextColor="#666"
-              value={form.instagramLink}
-              onChangeText={(text) => setForm({ ...form, instagramLink: text })}
-              autoCapitalize="none"
-            />
-
-            <Text style={styles.label}>رمز عبور *</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="رمز عبور"
-              placeholderTextColor="#666"
-              value={form.password}
-              onChangeText={(text) => setForm({ ...form, password: text })}
-              secureTextEntry
-            />
-
-            <Text style={styles.label}>تکرار رمز عبور *</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="تکرار رمز عبور"
-              placeholderTextColor="#666"
-              value={form.confirmPassword}
-              onChangeText={(text) => setForm({ ...form, confirmPassword: text })}
-              secureTextEntry
-            />
-
-            <TouchableOpacity 
-              style={[styles.submitButton, loading && styles.submitButtonDisabled]} 
+            {/* Submit */}
+            <TouchableOpacity
+              style={[styles.submitButton, loading && { opacity: 0.7 }]}
               onPress={handleSubmit}
               disabled={loading}
+              activeOpacity={0.85}
             >
-              {loading ? (
-                <ActivityIndicator color="#000" />
-              ) : (
-                <Text style={styles.submitButtonText}>ثبت‌نام</Text>
-              )}
+              <LinearGradient
+                colors={[GOLD, '#C5A028']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.submitGradient}
+              >
+                {loading ? (
+                  <ActivityIndicator color="#000" />
+                ) : (
+                  <Text style={styles.submitText}>ثبت‌نام</Text>
+                )}
+              </LinearGradient>
+            </TouchableOpacity>
+          </View>
+
+          {/* Login Link */}
+          <View style={styles.loginSection}>
+            <Text style={styles.loginText}>حساب دارید؟</Text>
+            <TouchableOpacity onPress={() => router.push('/login')}>
+              <Text style={styles.loginLink}>وارد شوید</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
@@ -217,87 +209,142 @@ export default function BusinessRegisterScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
-  },
-  keyboardView: {
-    flex: 1,
+    backgroundColor: DARK_BG,
   },
   scrollContent: {
-    padding: 24,
-    paddingBottom: 48,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 24,
+    flexGrow: 1,
+    paddingHorizontal: 24,
+    paddingTop: 16,
+    paddingBottom: 40,
   },
   backButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#1A1A1A',
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
     alignItems: 'center',
     justifyContent: 'center',
+    alignSelf: 'flex-start',
+    marginBottom: 12,
   },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  logoContainer: {
+  logoSection: {
     alignItems: 'center',
     marginBottom: 24,
   },
-  logo: {
-    width: 80,
-    height: 80,
+  logoPill: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    backgroundColor: 'rgba(212,175,55,0.1)',
+    borderWidth: 2,
+    borderColor: 'rgba(212,175,55,0.3)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: GOLD,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.35,
+    shadowRadius: 16,
+    elevation: 10,
+    marginBottom: 14,
   },
-  form: {
-    gap: 8,
+  logo: {
+    width: 56,
+    height: 56,
+  },
+  pageTitle: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#FFF',
+    marginBottom: 4,
+  },
+  pageSubtitle: {
+    fontSize: 13,
+    color: 'rgba(255,255,255,0.4)',
+  },
+  formCard: {
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderRadius: 24,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.3,
+    shadowRadius: 16,
+    elevation: 8,
   },
   row: {
     flexDirection: 'row',
     gap: 12,
   },
-  halfInput: {
-    flex: 1,
+  fieldContainer: {
+    marginBottom: 6,
   },
   label: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: 'rgba(255,255,255,0.6)',
     marginBottom: 8,
-    marginTop: 8,
     textAlign: 'right',
+  },
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+    paddingHorizontal: 12,
+  },
+  inputIcon: {
+    marginRight: 8,
   },
   input: {
-    backgroundColor: '#1A1A1A',
-    borderRadius: 12,
-    padding: 16,
-    fontSize: 16,
-    color: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#333',
+    flex: 1,
+    paddingVertical: 14,
+    fontSize: 15,
+    color: '#FFF',
     textAlign: 'right',
   },
-  textArea: {
-    height: 80,
-    textAlignVertical: 'top',
+  eyeButton: {
+    padding: 4,
   },
   submitButton: {
-    backgroundColor: '#D4AF37',
-    borderRadius: 12,
-    padding: 16,
+    borderRadius: 16,
+    overflow: 'hidden',
+    marginTop: 16,
+    shadowColor: GOLD,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    elevation: 6,
+  },
+  submitGradient: {
     alignItems: 'center',
-    marginTop: 24,
+    justifyContent: 'center',
+    paddingVertical: 16,
   },
-  submitButtonDisabled: {
-    opacity: 0.7,
-  },
-  submitButtonText: {
+  submitText: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#000000',
+    color: '#000',
+  },
+  loginSection: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 24,
+    gap: 6,
+  },
+  loginText: {
+    fontSize: 14,
+    color: 'rgba(255,255,255,0.5)',
+  },
+  loginLink: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: GOLD,
   },
 });

@@ -1,5 +1,4 @@
-// Home Screen - Landing page with 3 buttons
-
+// Premium Landing Page - Bloggerha
 import React from 'react';
 import {
   View,
@@ -8,76 +7,132 @@ import {
   TouchableOpacity,
   Image,
   Dimensions,
+  ScrollView,
 } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const { width } = Dimensions.get('window');
+const GOLD = '#D4AF37';
+const DARK_BG = '#0B0B0B';
 
-export default function HomeScreen() {
+export default function LandingScreen() {
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        {/* Logo */}
-        <View style={styles.logoContainer}>
-          <Image
-            source={require('../assets/logo.png')}
-            style={styles.logo}
-            resizeMode="contain"
-          />
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Logo Section */}
+        <View style={styles.logoSection}>
+          <View style={styles.logoGlowOuter}>
+            <View style={styles.logoPill}>
+              <Image
+                source={require('../assets/logo.png')}
+                style={styles.logo}
+                resizeMode="contain"
+              />
+            </View>
+          </View>
           <Text style={styles.appName}>بلاگرها</Text>
           <Text style={styles.tagline}>اتصال بلاگرها به کسب‌وکارها</Text>
         </View>
 
-        {/* Buttons */}
-        <View style={styles.buttonsContainer}>
-          {/* Register Blogger */}
+        {/* Entry Cards */}
+        <View style={styles.cardsSection}>
+          {/* Blogger Registration */}
           <TouchableOpacity
-            style={styles.button}
+            style={styles.card}
+            activeOpacity={0.8}
             onPress={() => router.push('/blogger-register')}
           >
-            <View style={styles.buttonIcon}>
-              <Ionicons name="person" size={28} color="#D4AF37" />
-            </View>
-            <View style={styles.buttonContent}>
-              <Text style={styles.buttonTitle}>ثبت‌نام بلاگر</Text>
-              <Text style={styles.buttonSubtitle}>برای اینفلوئنسرها و تولیدکنندگان محتوا</Text>
-            </View>
-            <Ionicons name="chevron-back" size={24} color="#666" />
+            <LinearGradient
+              colors={['rgba(212,175,55,0.12)', 'rgba(212,175,55,0.04)']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.cardGradient}
+            >
+              <View style={styles.cardIconContainer}>
+                <LinearGradient
+                  colors={[GOLD, '#C5A028']}
+                  style={styles.cardIcon}
+                >
+                  <Ionicons name="person" size={24} color="#000" />
+                </LinearGradient>
+              </View>
+              <View style={styles.cardContent}>
+                <Text style={styles.cardTitle}>ثبت‌نام بلاگر</Text>
+                <Text style={styles.cardSubtitle}>برای اینفلوئنسرها و تولیدکنندگان محتوا</Text>
+              </View>
+              <Ionicons name="chevron-back" size={22} color={GOLD} />
+            </LinearGradient>
           </TouchableOpacity>
 
-          {/* Register Business */}
+          {/* Business Registration */}
           <TouchableOpacity
-            style={styles.button}
+            style={styles.card}
+            activeOpacity={0.8}
             onPress={() => router.push('/business-register')}
           >
-            <View style={styles.buttonIcon}>
-              <Ionicons name="business" size={28} color="#D4AF37" />
-            </View>
-            <View style={styles.buttonContent}>
-              <Text style={styles.buttonTitle}>ثبت‌نام بیزینس</Text>
-              <Text style={styles.buttonSubtitle}>برای کسب‌وکارها و برندها</Text>
-            </View>
-            <Ionicons name="chevron-back" size={24} color="#666" />
+            <LinearGradient
+              colors={['rgba(212,175,55,0.12)', 'rgba(212,175,55,0.04)']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.cardGradient}
+            >
+              <View style={styles.cardIconContainer}>
+                <LinearGradient
+                  colors={[GOLD, '#C5A028']}
+                  style={styles.cardIcon}
+                >
+                  <Ionicons name="business" size={24} color="#000" />
+                </LinearGradient>
+              </View>
+              <View style={styles.cardContent}>
+                <Text style={styles.cardTitle}>ثبت‌نام بیزینس</Text>
+                <Text style={styles.cardSubtitle}>برای کسب‌وکارها و برندها</Text>
+              </View>
+              <Ionicons name="chevron-back" size={22} color={GOLD} />
+            </LinearGradient>
           </TouchableOpacity>
 
-          {/* Login Users */}
+          {/* User Login */}
           <TouchableOpacity
-            style={[styles.button, styles.loginButton]}
+            style={styles.card}
+            activeOpacity={0.8}
             onPress={() => router.push('/login')}
           >
-            <View style={[styles.buttonIcon, styles.loginIcon]}>
-              <Ionicons name="log-in" size={28} color="#000" />
-            </View>
-            <View style={styles.buttonContent}>
-              <Text style={[styles.buttonTitle, styles.loginTitle]}>ورود کاربران</Text>
-              <Text style={[styles.buttonSubtitle, styles.loginSubtitle]}>کاربران ثبت‌نام شده</Text>
-            </View>
-            <Ionicons name="chevron-back" size={24} color="#000" />
+            <LinearGradient
+              colors={['rgba(212,175,55,0.18)', 'rgba(212,175,55,0.06)']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.cardGradient}
+            >
+              <View style={styles.cardIconContainer}>
+                <LinearGradient
+                  colors={[GOLD, '#C5A028']}
+                  style={styles.cardIcon}
+                >
+                  <Ionicons name="log-in" size={24} color="#000" />
+                </LinearGradient>
+              </View>
+              <View style={styles.cardContent}>
+                <Text style={styles.cardTitle}>ورود کاربران</Text>
+                <Text style={styles.cardSubtitle}>کاربران ثبت‌نام شده</Text>
+              </View>
+              <Ionicons name="chevron-back" size={22} color={GOLD} />
+            </LinearGradient>
           </TouchableOpacity>
         </View>
-      </View>
+
+        {/* Footer */}
+        <View style={styles.footer}>
+          <View style={styles.divider} />
+          <Text style={styles.footerText}>نسخه ۱.۰.۰ | بلاگرها</Text>
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -85,81 +140,119 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: DARK_BG,
   },
-  content: {
-    flex: 1,
+  scrollContent: {
+    flexGrow: 1,
     paddingHorizontal: 24,
-    justifyContent: 'center',
+    paddingTop: 40,
+    paddingBottom: 32,
   },
-  logoContainer: {
+  logoSection: {
     alignItems: 'center',
     marginBottom: 48,
   },
-  logo: {
+  logoGlowOuter: {
+    padding: 6,
+    borderRadius: 50,
+    backgroundColor: 'rgba(212,175,55,0.08)',
+    marginBottom: 20,
+  },
+  logoPill: {
     width: 120,
     height: 120,
-    marginBottom: 16,
+    borderRadius: 60,
+    backgroundColor: 'rgba(212,175,55,0.12)',
+    borderWidth: 2,
+    borderColor: 'rgba(212,175,55,0.35)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: GOLD,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.4,
+    shadowRadius: 20,
+    elevation: 12,
+  },
+  logo: {
+    width: 80,
+    height: 80,
   },
   appName: {
     fontSize: 32,
-    fontWeight: '700',
-    color: '#D4AF37',
+    fontWeight: '800',
+    color: GOLD,
     marginBottom: 8,
+    letterSpacing: 1,
   },
   tagline: {
-    fontSize: 14,
-    color: '#888',
+    fontSize: 15,
+    color: 'rgba(255,255,255,0.5)',
     textAlign: 'center',
   },
-  buttonsContainer: {
-    gap: 16,
+  cardsSection: {
+    gap: 14,
+    flex: 1,
   },
-  button: {
+  card: {
+    borderRadius: 20,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(212,175,55,0.2)',
+    shadowColor: GOLD,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 6,
+  },
+  cardGradient: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1A1A1A',
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#333',
+    padding: 20,
+    gap: 16,
   },
-  buttonIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
+  cardIconContainer: {
+    shadowColor: GOLD,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  cardIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: 12,
   },
-  buttonContent: {
+  cardContent: {
     flex: 1,
-    alignItems: 'flex-end',
   },
-  buttonTitle: {
+  cardTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: '#FFF',
+    textAlign: 'right',
     marginBottom: 4,
+  },
+  cardSubtitle: {
+    fontSize: 13,
+    color: 'rgba(255,255,255,0.5)',
     textAlign: 'right',
   },
-  buttonSubtitle: {
+  footer: {
+    alignItems: 'center',
+    marginTop: 32,
+    paddingTop: 16,
+  },
+  divider: {
+    width: 60,
+    height: 3,
+    backgroundColor: 'rgba(212,175,55,0.25)',
+    borderRadius: 2,
+    marginBottom: 12,
+  },
+  footerText: {
     fontSize: 12,
-    color: '#888',
-    textAlign: 'right',
-  },
-  loginButton: {
-    backgroundColor: '#D4AF37',
-    borderColor: '#D4AF37',
-  },
-  loginIcon: {
-    backgroundColor: 'rgba(0, 0, 0, 0.2)',
-  },
-  loginTitle: {
-    color: '#000000',
-  },
-  loginSubtitle: {
-    color: 'rgba(0, 0, 0, 0.6)',
+    color: 'rgba(255,255,255,0.3)',
   },
 });
